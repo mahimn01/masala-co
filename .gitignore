@@ -36,6 +36,9 @@ yarn-error.log*
 .env*.local
 !.env.example
 
+# generated images (raw AI outputs)
+/generated_imgs/
+
 # vercel
 .vercel
 

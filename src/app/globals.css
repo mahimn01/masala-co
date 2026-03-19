@@ -1,26 +1,160 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #0a0908;
+  --bg-secondary: #13110e;
+  --bg-card: #1a1714;
+  --bg-elevated: #231f1a;
+  --amber-300: #e8be5e;
+  --amber-400: #d4a04a;
+  --amber-500: #c08a30;
+  --amber-600: #a06e24;
+  --amber-700: #7d5420;
+  --terracotta: #c4704a;
+  --saffron: #e6a817;
+  --text-primary: #f5f0e8;
+  --text-secondary: #b8b0a2;
+  --text-muted: #6b6358;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --color-amber-300: var(--amber-300);
+  --color-amber-400: var(--amber-400);
+  --color-amber-500: var(--amber-500);
+  --color-amber-600: var(--amber-600);
+  --color-amber-700: var(--amber-700);
+  --color-terracotta: var(--terracotta);
+  --color-saffron: var(--saffron);
+  --color-card: var(--bg-card);
+  --color-elevated: var(--bg-elevated);
+  --color-muted: var(--text-muted);
+  --color-secondary: var(--text-secondary);
+  --font-display: var(--font-playfair);
+  --font-body: var(--font-outfit);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--amber-700) transparent;
+}
+
+::selection {
+  background: rgba(212, 160, 74, 0.3);
+  color: var(--text-primary);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ── Grain overlay ──
+   FIX: promote to own GPU layer so it never triggers repaint on scroll.
+   Reduced opacity further and use contain:strict to isolate paint. */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  transform: translateZ(0);
+  will-change: transform;
+  contain: strict;
+}
+
+/* ── Shimmer CTA ── */
+.shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.15) 35%, transparent 55%);
+  background-size: 250% 100%;
+  animation: shimmer 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ── Keyframes ── */
+@keyframes shimmer {
+  0% { background-position: 250% 0; }
+  100% { background-position: -250% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes hero-glow {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.08); opacity: 0.7; }
+}
+
+/* ── Golden text gradient ── */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #e8be5e 0%, #d4a04a 40%, #c08a30 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Glass card ──
+   FIX: Removed backdrop-filter entirely (expensive compositing).
+   Using solid bg instead. Only transition specific properties. */
+.glass-card {
+  background: linear-gradient(145deg, rgba(26, 23, 20, 0.98), rgba(19, 17, 14, 1));
+  border: 1px solid rgba(212, 160, 74, 0.06);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+.glass-card:hover {
+  border-color: rgba(212, 160, 74, 0.2);
+  box-shadow: 0 12px 48px rgba(212, 160, 74, 0.08), 0 0 0 1px rgba(212, 160, 74, 0.08);
+}
+
+/* ── Divider ── */
+.spice-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber-700), transparent);
+  opacity: 0.3;
+}
+
+/* ── Scroll indicator ── */
+.scroll-indicator { animation: float 2.5s ease-in-out infinite; }
+
+/* ── Flavor bar animation ── */
+.flavor-bar {
+  transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Composition bar animation ── */
+.comp-bar {
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
